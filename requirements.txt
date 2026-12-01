@@ -2,23 +2,16 @@
 python-dotenv>=1.0.0
 pydantic>=2.0.0
 
-# LLM client (Agents 1-7 each make their own call)
+# LLM client
 google-genai>=1.0.0
 
-# arXiv retrieval (Agents 1-4)
+# arXiv retrieval
 arxiv>=2.1.0
 requests>=2.31.0
 
-# Frontend (Phase 5)
+# Frontend
 streamlit>=1.35.0
 
 # Testing
 pytest>=8.0.0
 jsonschema>=4.22.0
-
-google-genai>=0.3.0
-python-dotenv>=1.0.0
-jsonschema>=4.22.0
-
-
-

@@ -1,0 +1,376 @@
+{
+  "run_id": "90957c69-76ed-428a-a374-440983368b1b",
+  "draft": {
+    "research_question": "How do transformer-based models compare with convolutional/recurrent deep-learning approaches for EEG-based emotion recognition, in terms of datasets, architectures, evaluation metrics, and reported performance — and where do published studies disagree?",
+    "draft_id": "draft-001",
+    "claims": [
+      {
+        "claim_id": "claim-001",
+        "claim": "Transformer-based architectures and hybrid Transformer models employ mechanisms such as simultaneous spatial-temporal attention, parallel CNN interactions, Fourier-inspired periodic decoupling, and 3D temporal-spectral-spatial processing for EEG emotion recognition.",
+        "supporting_comparison_ids": [
+          "cmp-002",
+          "cmp-003",
+          "cmp-004",
+          "cmp-012",
+          "cmp-015",
+          "cmp-016",
+          "cmp-017",
+          "cmp-018",
+          "cmp-019",
+          "cmp-020",
+          "cmp-021",
+          "cmp-028"
+        ]
+      },
+      {
+        "claim_id": "claim-002",
+        "claim": "Convolutional, recurrent, graph-based, and non-Transformer approaches utilize multi-dimensional feature extraction, including 3D CNNs with MEMD-HHT, progressive graph convolutions, 4D CNN-BiLSTM hybrids, and tree-based boosting frameworks like NGN with PSO Fuzzy XGBoost.",
+        "supporting_comparison_ids": [
+          "cmp-001",
+          "cmp-006",
+          "cmp-007",
+          "cmp-008",
+          "cmp-009",
+          "cmp-014",
+          "cmp-022",
+          "cmp-023",
+          "cmp-024",
+          "cmp-027"
+        ]
+      },
+      {
+        "claim_id": "claim-003",
+        "claim": "Standard EEG emotion recognition datasets such as SEED, SEED-IV, SEED-V, DEAP, and MPED serve as primary benchmarks across continuous dimensional and discrete emotion tasks.",
+        "supporting_comparison_ids": [
+          "cmp-003",
+          "cmp-004",
+          "cmp-006",
+          "cmp-009",
+          "cmp-010",
+          "cmp-011",
+          "cmp-012",
+          "cmp-013"
+        ]
+      },
+      {
+        "claim_id": "claim-004",
+        "claim": "Evaluation metrics in EEG emotion recognition focus on classification accuracy across various task granularities (e.g., valence/arousal, discrete categories, two-class, three-class) and average rank in standardized benchmarks like OmniEEG-Bench.",
+        "supporting_comparison_ids": [
+          "cmp-003",
+          "cmp-010",
+          "cmp-011",
+          "cmp-012",
+          "cmp-022",
+          "cmp-025",
+          "cmp-026",
+          "cmp-027",
+          "cmp-028",
+          "cmp-029"
+        ]
+      },
+      {
+        "claim_id": "claim-005",
+        "claim": "Quantitative performance reports show high accuracy across Transformer and CNN architectures, such as CIT-EmotionNet achieving 98.57% on SEED and 92.09% on SEED-IV, AMDET achieving up to 97.48% on DEAP-Arousal, 3D CNN reaching 89.25% valence accuracy on DEAP, and ViT reaching 96,9% on DEAP with 32 channels.",
+        "supporting_comparison_ids": [
+          "cmp-003",
+          "cmp-004",
+          "cmp-010",
+          "cmp-011",
+          "cmp-012",
+          "cmp-018",
+          "cmp-019",
+          "cmp-021",
+          "cmp-022",
+          "cmp-025",
+          "cmp-032",
+          "cmp-033",
+          "cmp-034"
+        ]
+      }
+    ],
+    "report": "# Synthesis Report: Transformer-Based vs. Convolutional/Recurrent Approaches for EEG Emotion Recognition\n\n## 1. Architectural Approaches\n\n### Transformer-Based Frameworks\nTransformer models for EEG emotion recognition emphasize capturing complex dynamic context and spatial-temporal dependencies:\n* **Spatial-Temporal Transformers**: Simultaneous spatial-temporal attention models explicitly capture correlations across both spatial channels and temporal frames (cmp-002, cmp-017, cmp-028).\n* **AMDET (Attention-based Multiple Dimensions EEG Transformer)**: Uses a 3D temporal-spectral-spatial representation processed by a spectral-spatial transformer encoder layer and a temporal attention layer (cmp-012, cmp-021).\n* **CIT-EmotionNet**: Combines Convolutional Neural Networks (CNN) and Transformers in parallel with an interaction module to fuse local convolutional features and global self-attention representations (cmp-003, cmp-018).\n* **Fourier Adjacency Transformer**: Integrates Fourier-based periodic feature extraction with graph-driven adjacency attention to model inter-channel correlation patterns (cmp-004, cmp-013, cmp-019).\n* **Dual Attentive Transformer (DuA)**: Processes full long-term EEG trials using spatial-spectral, temporal, and transfer learning modules (cmp-015).\n* **Emotion Transformer (EmT)**: Maps EEG into a temporal graph structure processed via a residual multi-view pyramid GCN (RMPG) module and a temporal contextual transformer (TCT) module (cmp-016).\n* **Temporal-Spatial Representation Learning Transformer**: Utilizes channel weight-shared temporal feature extractors alongside multi-head self-attention mechanisms (cmp-020).\n\n### Convolutional, Recurrent, Graph, and Hybrid Approaches\nNon-Transformer models deploy alternative spatial, temporal, and structural modeling techniques:\n* **3D CNN with MEMD-HHT**: Extracts spatial-temporal-spectral representations via Multivariate Empirical Mode Decomposition and Marginal Hilbert Spectrum stacked over signal segments (cmp-022).\n* **Deep Spatiotemporal CNNs**: Extract features across varying window sizes and electrode orderings (cmp-023).\n* **4D Attention-based Neural Network (4D-aNN)**: Combines CNNs for spectral-spatial feature extraction with BiLSTMs and temporal attention on 4D representations (cmp-009).\n* **Graph-Based Networks**: Include the Progressive Graph Convolution Network (PGCN) with dual-graph and dual-head modules (cmp-006), the Locally Temporal-Spatial Pattern Learning Graph Attention Network (LTS-GAT) (cmp-008), and the Transferable Attention Neural Network (TANN) (cmp-007).\n* **Tree-Based and Style Transfer Frameworks**: The PSO Fuzzy XGBoost framework combines Neural-Gas Networks (NGN) for feature extraction with Particle Swarm Optimization and fuzzy logic (cmp-001, cmp-014, cmp-027). For cross-dataset transfer, the EEG-based Emotion Style Transfer Network (E2STN) employs content and statistical alignment modules (cmp-024).\n\n---\n\n## 2. Evaluation Datasets\n\nStudies consistently benchmark models on major public EEG emotion datasets:\n* **DEAP**: Widely used for continuous dimensional emotion recognition across valence and arousal dimensions or 4-quadrant tasks (cmp-010, cmp-011, cmp-012, cmp-013). Evaluations use full 32-channel arrays or reduced electrode subsets (e.g., 12 channels) (cmp-010).\n* **SEED & SEED-IV**: Standard benchmarks for discrete emotion classification (cmp-003, cmp-004, cmp-006, cmp-009, cmp-011, cmp-012, cmp-013).\n* **SEED-V & MPED**: Used to evaluate multi-class discrete emotion recognition and multimodal connectivity features (cmp-006, cmp-011).\n\n---\n\n## 3. Evaluation Metrics and Reported Performance\n\nPerformance evaluation relies primarily on classification accuracy across specific task setups, as well as average rank metrics for standardized benchmark suites like OmniEEG-Bench (cmp-029).\n\n### Quantitative Performance Summary\n* **CIT-EmotionNet**: Achieves average recognition accuracies of **98.57%** on SEED and **92.09%** on SEED-IV (cmp-003, cmp-018).\n* **AMDET**: Reports **97.48%** on DEAP-Arousal, **96.85%** on DEAP-Valence, **97.17%** on SEED, and **87.32%** on SEED-IV (cmp-012, cmp-021).\n* **Fourier Adjacency Transformer**: Achieves an accuracy improvement of **approximately 6.5%** on SEED and DEAP (cmp-004, cmp-013, cmp-019).\n* **Vision Transformer (ViT) on DEAP**: Predicts 4 valence/arousal quadrants with **91,57%** accuracy using 12 channels and **96,9%** accuracy with 32 channels (cmp-010).\n* **Deep CCA (Multimodal Connectivity)**: Reports classification accuracies of **95.08/6.42%** on SEED, **84.51/5.11%** on SEED-V, **85.34/2.90%** for DEAP arousal, and **86.61/3.76%** for DEAP valence (cmp-011).\n* **3D CNN with MEMD-HHT**: Achieves **89.25%** valence accuracy and **86.23%** arousal accuracy on DEAP (cmp-022).\n* **Multi-Scale Temporal Framework with Dynamic Fusion**: Reaches **65.22%** accuracy for a two-class task and **45.43%** accuracy for a three-class task under subject-independent evaluation (cmp-025, cmp-032).\n* **Dual Attentive Transformer (DuA)**: Demonstrates an average enhancement of **5.28%** in long-term continuous trial-based evaluation (cmp-034)."
+  },
+  "evidence": {
+    "draft_id": "draft-001",
+    "claim_checks": [
+      {
+        "claim_id": "claim-001",
+        "status": "supported",
+        "evidence": [
+          {
+            "comparison_id": "cmp-002",
+            "arxiv_id": "2110.06553"
+          },
+          {
+            "comparison_id": "cmp-003",
+            "arxiv_id": "2305.05548"
+          },
+          {
+            "comparison_id": "cmp-004",
+            "arxiv_id": "2503.13465"
+          },
+          {
+            "comparison_id": "cmp-012",
+            "arxiv_id": "2212.12134"
+          },
+          {
+            "comparison_id": "cmp-015",
+            "arxiv_id": "2407.20519"
+          },
+          {
+            "comparison_id": "cmp-016",
+            "arxiv_id": "2406.18345"
+          },
+          {
+            "comparison_id": "cmp-017",
+            "arxiv_id": "2110.06553"
+          },
+          {
+            "comparison_id": "cmp-018",
+            "arxiv_id": "2305.05548"
+          },
+          {
+            "comparison_id": "cmp-019",
+            "arxiv_id": "2503.13465"
+          },
+          {
+            "comparison_id": "cmp-020",
+            "arxiv_id": "2211.08880"
+          },
+          {
+            "comparison_id": "cmp-021",
+            "arxiv_id": "2212.12134"
+          },
+          {
+            "comparison_id": "cmp-028",
+            "arxiv_id": "2110.06553"
+          }
+        ],
+        "reason": "All listed Transformer architectures and mechanisms (simultaneous spatial-temporal attention, parallel CNN interactions, Fourier-inspired periodic decoupling, and 3D temporal-spectral-spatial processing) are explicitly documented in the cited comparison data and supported by valid arXiv source evidence."
+      },
+      {
+        "claim_id": "claim-002",
+        "status": "supported",
+        "evidence": [
+          {
+            "comparison_id": "cmp-001",
+            "arxiv_id": "2407.09950"
+          },
+          {
+            "comparison_id": "cmp-006",
+            "arxiv_id": "2112.09069"
+          },
+          {
+            "comparison_id": "cmp-007",
+            "arxiv_id": "2009.09585"
+          },
+          {
+            "comparison_id": "cmp-008",
+            "arxiv_id": "2208.11087"
+          },
+          {
+            "comparison_id": "cmp-009",
+            "arxiv_id": "2101.05484"
+          },
+          {
+            "comparison_id": "cmp-014",
+            "arxiv_id": "2407.09950"
+          },
+          {
+            "comparison_id": "cmp-022",
+            "arxiv_id": "2206.00918"
+          },
+          {
+            "comparison_id": "cmp-023",
+            "arxiv_id": "1910.09719"
+          },
+          {
+            "comparison_id": "cmp-024",
+            "arxiv_id": "2308.05767"
+          },
+          {
+            "comparison_id": "cmp-027",
+            "arxiv_id": "2407.09950"
+          }
+        ],
+        "reason": "Non-Transformer approaches mentioned in the claim—including 3D CNNs with MEMD-HHT, progressive graph convolutions, 4D CNN-BiLSTM hybrids, and NGN with PSO Fuzzy XGBoost—are directly verified by the cited comparison data and supporting evidence."
+      },
+      {
+        "claim_id": "claim-003",
+        "status": "supported",
+        "evidence": [
+          {
+            "comparison_id": "cmp-003",
+            "arxiv_id": "2305.05548"
+          },
+          {
+            "comparison_id": "cmp-004",
+            "arxiv_id": "2503.13465"
+          },
+          {
+            "comparison_id": "cmp-006",
+            "arxiv_id": "2112.09069"
+          },
+          {
+            "comparison_id": "cmp-009",
+            "arxiv_id": "2101.05484"
+          },
+          {
+            "comparison_id": "cmp-010",
+            "arxiv_id": "2510.00725"
+          },
+          {
+            "comparison_id": "cmp-011",
+            "arxiv_id": "2004.01973"
+          },
+          {
+            "comparison_id": "cmp-012",
+            "arxiv_id": "2212.12134"
+          },
+          {
+            "comparison_id": "cmp-013",
+            "arxiv_id": "2503.13465"
+          }
+        ],
+        "reason": "The usage of standard benchmark datasets (SEED, SEED-IV, SEED-V, DEAP, and MPED) for continuous dimensional and discrete emotion tasks is verified by all supporting comparison entries."
+      },
+      {
+        "claim_id": "claim-004",
+        "status": "supported",
+        "evidence": [
+          {
+            "comparison_id": "cmp-003",
+            "arxiv_id": "2305.05548"
+          },
+          {
+            "comparison_id": "cmp-010",
+            "arxiv_id": "2510.00725"
+          },
+          {
+            "comparison_id": "cmp-011",
+            "arxiv_id": "2004.01973"
+          },
+          {
+            "comparison_id": "cmp-012",
+            "arxiv_id": "2212.12134"
+          },
+          {
+            "comparison_id": "cmp-022",
+            "arxiv_id": "2206.00918"
+          },
+          {
+            "comparison_id": "cmp-025",
+            "arxiv_id": "2608.09088"
+          },
+          {
+            "comparison_id": "cmp-026",
+            "arxiv_id": "2212.08744"
+          },
+          {
+            "comparison_id": "cmp-027",
+            "arxiv_id": "2407.09950"
+          },
+          {
+            "comparison_id": "cmp-028",
+            "arxiv_id": "2110.06553"
+          },
+          {
+            "comparison_id": "cmp-029",
+            "arxiv_id": "2606.00815"
+          }
+        ],
+        "reason": "The focus on classification accuracy across various task granularities (valence/arousal, discrete categories, two-class, three-class) and the average rank metric in OmniEEG-Bench is supported by the cited comparison items."
+      },
+      {
+        "claim_id": "claim-005",
+        "status": "supported",
+        "evidence": [
+          {
+            "comparison_id": "cmp-003",
+            "arxiv_id": "2305.05548"
+          },
+          {
+            "comparison_id": "cmp-004",
+            "arxiv_id": "2503.13465"
+          },
+          {
+            "comparison_id": "cmp-010",
+            "arxiv_id": "2510.00725"
+          },
+          {
+            "comparison_id": "cmp-011",
+            "arxiv_id": "2004.01973"
+          },
+          {
+            "comparison_id": "cmp-012",
+            "arxiv_id": "2212.12134"
+          },
+          {
+            "comparison_id": "cmp-018",
+            "arxiv_id": "2305.05548"
+          },
+          {
+            "comparison_id": "cmp-019",
+            "arxiv_id": "2503.13465"
+          },
+          {
+            "comparison_id": "cmp-021",
+            "arxiv_id": "2212.12134"
+          },
+          {
+            "comparison_id": "cmp-022",
+            "arxiv_id": "2206.00918"
+          },
+          {
+            "comparison_id": "cmp-025",
+            "arxiv_id": "2608.09088"
+          },
+          {
+            "comparison_id": "cmp-032",
+            "arxiv_id": "2608.09088"
+          },
+          {
+            "comparison_id": "cmp-033",
+            "arxiv_id": "2212.12134"
+          },
+          {
+            "comparison_id": "cmp-034",
+            "arxiv_id": "2407.20519"
+          }
+        ],
+        "reason": "All specific performance figures cited in the claim (CIT-EmotionNet 98.57% on SEED / 92.09% on SEED-IV, AMDET up to 97.48% on DEAP-Arousal, 3D CNN 89.25% valence on DEAP, and ViT 96,9% on DEAP with 32 channels) match the reported performance entries in the comparison data exactly."
+      }
+    ]
+  },
+  "critic": {
+    "draft_id": "draft-001",
+    "flags": [],
+    "decision": "accept"
+  },
+  "revision_number": 1,
+  "revision_log": [
+    {
+      "run_id": "90957c69-76ed-428a-a374-440983368b1b",
+      "draft_id": "draft-001",
+      "revision_number": 1,
+      "claim_id": "claim-006",
+      "before_claim": "Published studies disagree on key methodological paradigms, including transfer learning superiority versus alternative ML methods, simultaneous versus sequential/single-dimension spatial-temporal attention, dynamic temporal scale fusion versus concatenation across classification granularities, high-density electrode reliance versus radical channel reduction, and short segment-based versus long-term trial-based continuous processing.",
+      "after_claim": null,
+      "flag_reason": "The claim asserts published disagreements across studies on key methodological paradigms, but evidence verification marked this claim as unsupported because the referenced comparison findings (cmp-030, cmp-031, cmp-032, cmp-033, cmp-034) lack verification from multiple distinct sources required to establish cross-study disagreement.",
+      "flag_severity": "major",
+      "critic_decision": "revise",
+      "revision_action": "remove",
+      "resolved": true,
+      "final_status": "revised",
+      "timestamp": "2026-09-21T08:59:15.572190+00:00"
+    }
+  ],
+  "outcome": {
+    "run_id": "90957c69-76ed-428a-a374-440983368b1b",
+    "final_status": "revised_and_accepted",
+    "revision_count": 1,
+    "claims_total": 5,
+    "claims_revised": 1,
+    "flags_remaining": 0
+  }
+}

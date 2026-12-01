@@ -25,3 +25,17 @@ runs/
 
 # Phase 1 generated outputs
 phase1/output/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Environment-specific secrets
+.env.*
+!.env.example
+
+# Archives and temporary files
+*.zip
+*.tmp
+
+# Python test/cache files
+.pytest_cache/
