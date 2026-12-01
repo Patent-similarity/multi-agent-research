@@ -42,6 +42,29 @@ def is_explicit_comparison(claim: str) -> bool:
 
     return len(quantitative_matches) >= 2
 
+def extract_model_families(text: str) -> set[str]:
+        """Extract model families explicitly mentioned in text."""
+
+        text = text.lower()
+        families = set()
+
+        patterns = {
+            "transformer": r"\btransformers?\b|\bvit\b",
+            "cnn": r"\bcnns?\b|\bconvolutional neural networks?\b",
+            "rnn": r"\brnns?\b|\blstms?\b|\bbi[\s-]?lstms?\b|\bgrus?\b|\brecurrent neural networks?\b",
+            "gcn": r"\bgcns?\b|\bgraph convolutional networks?\b",
+            "gat": r"\bgats?\b|\bgraph attention networks?\b",
+            "xgboost": r"\bxgboost\b",
+            "svm": r"\bsvms?\b|\bsupport vector machines?\b",
+            "random_forest": r"\brandom forests?\b",
+        }
+
+        for family, pattern in patterns.items():
+            if re.search(pattern, text):
+                families.add(family)
+
+        return families
+
 class EvidenceAgent:
     """Check synthesis claims against the original comparison data."""
 
@@ -64,6 +87,17 @@ class EvidenceAgent:
             "partially_supported",
             "unsupported",
         }
+
+        claim_ids = [
+            check.get("claim_id")
+            for check in claim_checks
+            if isinstance(check, dict)
+        ]
+
+        if len(claim_ids) != len(set(claim_ids)):
+            raise ValueError(
+                "Evidence response contains duplicate claim_ids."
+            )
 
         for check in claim_checks:
             if not isinstance(check, dict):
@@ -114,6 +148,7 @@ class EvidenceAgent:
                     raise ValueError(
                         "Evidence arxiv_id must be a non-empty string."
                     )
+    
 
     def _validate_claim_checks(
         self,
@@ -122,6 +157,23 @@ class EvidenceAgent:
         comparison_input: dict,
     ) -> list:
         """Validate evidence references and ensure every claim is checked."""
+        expected_claim_ids = {
+            claim["claim_id"]
+            for claim in draft["claims"]
+        }
+
+        returned_claim_ids = {
+            check["claim_id"]
+            for check in claim_checks
+        }
+
+        unexpected_claim_ids = returned_claim_ids - expected_claim_ids
+
+        if unexpected_claim_ids:
+            raise ValueError(
+                "Evidence response contains unexpected claim_ids: "
+                + ", ".join(sorted(unexpected_claim_ids))
+            )
 
         comparisons = {
             row["comparison_id"]: row
@@ -156,6 +208,7 @@ class EvidenceAgent:
                 continue
 
             valid_evidence = []
+            seen_evidence = set()
 
             for evidence_ref in check.get("evidence", []) or []:
                 comparison_id = evidence_ref.get("comparison_id")
@@ -178,6 +231,12 @@ class EvidenceAgent:
                 if arxiv_id not in row_arxiv_ids:
                     continue
 
+                evidence_key = (comparison_id, arxiv_id)
+
+                if evidence_key in seen_evidence:
+                    continue
+
+                seen_evidence.add(evidence_key)
                 valid_evidence.append(evidence_ref)
 
             check["evidence"] = valid_evidence
@@ -198,6 +257,7 @@ class EvidenceAgent:
             )
 
             if disagreement_claim:
+                disagreement_marked_evidence = []
                 invalid_disagreement_evidence = []
 
                 for evidence_ref in valid_evidence:
@@ -207,8 +267,12 @@ class EvidenceAgent:
                     if not row:
                         continue
 
-                    if not row.get("disagreement", {}).get("present", False):
+                    disagreement = row.get("disagreement") or {}
+
+                    if not disagreement.get("present", False):
                         continue
+
+                    disagreement_marked_evidence.append(comparison_id)
 
                     row_arxiv_ids = {
                         evidence.get("arxiv_id")
@@ -219,39 +283,79 @@ class EvidenceAgent:
                     if len(row_arxiv_ids) < 2:
                         invalid_disagreement_evidence.append(comparison_id)
 
+                if not disagreement_marked_evidence:
+                    check["status"] = "unsupported"
+                    check["evidence"] = []
+                    check["reason"] = (
+                        "The claim asserts a published disagreement, but none of its "
+                        "validated comparison evidence is marked as a disagreement."
+                    )
+                    validated.append(check)
+                    continue
+
                 if invalid_disagreement_evidence:
                     check["status"] = "unsupported"
                     check["evidence"] = []
                     check["reason"] = (
-                        "The claim asserts a published disagreement, but at "
-                        "least one disagreement-marked comparison finding is "
-                        "supported by fewer than two distinct arXiv sources: "
+                        "The claim asserts a published disagreement, but at least one "
+                        "disagreement-marked comparison finding is supported by fewer "
+                        "than two distinct arXiv sources: "
                         + ", ".join(invalid_disagreement_evidence)
                     )
                     validated.append(check)
                     continue
 
             if is_explicit_comparison(claim.get("claim", "")):
-                has_comparative_evidence = any(
-                    is_explicit_comparison(
-                        comparisons[evidence_ref["comparison_id"]].get(
-                            "claim", ""
-                        )
-                    )
-                    for evidence_ref in valid_evidence
-                    if evidence_ref["comparison_id"] in comparisons
-                )
+                claim_text = claim.get("claim", "")
 
-                if not has_comparative_evidence:
-                    check["status"] = "unsupported"
-                    check["evidence"] = []
-                    check["reason"] = (
-                        "The claim makes an explicit comparative assertion, "
-                        "but none of its validated comparison evidence states "
-                        "that comparative relationship."
-                    )
-                    validated.append(check)
-                    continue
+                if is_explicit_comparison(claim_text):
+                    required_families = extract_model_families(claim_text)
+
+                    cited_families = set()
+                    has_comparative_evidence = False
+
+                    for evidence_ref in valid_evidence:
+                        row = comparisons.get(
+                            evidence_ref["comparison_id"]
+                        )
+
+                        if not row:
+                            continue
+
+                        row_text = " ".join(
+                            str(row.get(field) or "")
+                            for field in ("claim", "approach", "architecture")
+                        )
+
+                        cited_families.update(
+                            extract_model_families(row_text)
+                        )
+
+                        if is_explicit_comparison(row.get("claim", "")):
+                            has_comparative_evidence = True
+
+                    missing_families = required_families - cited_families
+
+                    if not has_comparative_evidence or missing_families:
+                        check["status"] = "unsupported"
+                        check["evidence"] = []
+
+                        if missing_families:
+                            missing = ", ".join(sorted(missing_families))
+                            check["reason"] = (
+                                "The comparative claim mentions model families "
+                                "that are absent from its cited comparison evidence: "
+                                f"{missing}."
+                            )
+                        else:
+                            check["reason"] = (
+                                "The claim makes an explicit comparative assertion, "
+                                "but none of its validated comparison evidence states "
+                                "a comparative relationship."
+                            )
+
+                        validated.append(check)
+                        continue
 
             if not valid_evidence:
                 check["status"] = "unsupported"

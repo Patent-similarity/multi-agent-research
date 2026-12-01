@@ -121,6 +121,56 @@ malformed_cases = {
     },
 }
 
+# Response-integrity cases:
+# These responses are structurally valid but contain invalid claim IDs.
+
+response_integrity_cases = {
+    "duplicate_claim_id": {
+        "claim_checks": [
+            {
+                "claim_id": "fake_performance_claim",
+                "status": "supported",
+                "evidence": [],
+                "reason": "First check.",
+            },
+            {
+                "claim_id": "fake_performance_claim",
+                "status": "supported",
+                "evidence": [],
+                "reason": "Duplicate check.",
+            },
+        ]
+    },
+    "unexpected_claim_id": {
+        "claim_checks": [
+            {
+                "claim_id": "fake_performance_claim",
+                "status": "supported",
+                "evidence": [],
+                "reason": "Valid check.",
+            },
+            {
+                "claim_id": "unknown_claim",
+                "status": "supported",
+                "evidence": [],
+                "reason": "Unexpected check.",
+            },
+        ]
+    },
+}
+
+for name, response in response_integrity_cases.items():
+    llm = FakeLLM(json.dumps(response))
+    agent = EvidenceAgent(llm)
+
+    try:
+        agent.check(draft, comparison_input)
+    except ValueError as exc:
+        print(f"{name}: correctly rejected ({exc})")
+    else:
+        raise AssertionError(
+            f"Invalid response integrity case was accepted: {name}"
+        )
 
 for name, malformed_response in malformed_cases.items():
     llm = FakeLLM(json.dumps(malformed_response))

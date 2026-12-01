@@ -164,6 +164,24 @@ negative = run_test(
 )
 
 assert negative["status"] == "unsupported"
+# Broad comparative claim:
+# One comparison row supports Transformer vs CNN,
+# but no evidence establishes the RNN part.
+
+broad_comparison = run_test(
+    "Transformers outperform CNNs and RNNs for EEG emotion recognition.",
+    [
+        {
+            "comparison_id": "cmp-005",
+            "arxiv_id": "mock-transfer",
+        }
+    ],
+    comparison,
+)
+
+assert broad_comparison["status"] == "unsupported"
+
+print("Broad comparative case:", broad_comparison["status"])
 
 print("Positive case:", positive["status"])
 print("Negative case:", negative["status"])

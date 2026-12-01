@@ -32,9 +32,14 @@ class FakeLLM:
                 "claim_checks": [
                     {
                         "claim_id": "claim_001",
-                        "status": "unsupported",
-                        "evidence": [],
-                        "reason": "The 99% value is unsupported.",
+                        "status": "partially_supported",
+                        "evidence": [
+                            {
+                                "comparison_id": "cmp_001",
+                                "arxiv_id": "mock-001",
+                            }
+                        ],
+                        "reason": "The cited study supports the topic but reports 86%, not 99%.",
                     }
                 ],
             })

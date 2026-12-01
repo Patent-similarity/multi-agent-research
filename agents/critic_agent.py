@@ -114,6 +114,29 @@ class CriticAgent:
                         "removed."
                     )
 
+        if evidence_result is not None:
+            flagged_claim_ids = {
+                flag["claim_id"]
+                for flag in flags
+            }
+
+            unsupported_claim_ids = {
+                check.get("claim_id")
+                for check in evidence_result.get("claim_checks", [])
+                if isinstance(check, dict)
+                and check.get("status") in {"unsupported", "partially_supported"}
+                and isinstance(check.get("claim_id"), str)
+            }
+
+            missing_flags = unsupported_claim_ids - flagged_claim_ids
+
+            if missing_flags:
+                missing = ", ".join(sorted(missing_flags))
+                raise ValueError(
+                    "Critic failed to flag unsupported or partially supported Evidence claims: "
+                    f"{missing}."
+                )
+
     def evaluate(self, draft: dict, evidence_result: dict) -> dict:
         """Evaluate the draft using the Evidence-agent results."""
 

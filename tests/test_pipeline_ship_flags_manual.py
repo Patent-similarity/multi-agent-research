@@ -46,7 +46,7 @@ class FakeLLM:
                         "reason": "Unsupported.",
                         "severity": "major",
                         "revision_instruction": "Rewrite using supported evidence.",
-                        "allowed_action": "rewrite",
+                        "allowed_action": "remove",
                     }
                 ],
             })
@@ -87,7 +87,7 @@ class FakeLLM:
                         "reason": "Still unsupported.",
                         "severity": "major",
                         "revision_instruction": "Rewrite using supported evidence.",
-                        "allowed_action": "rewrite",
+                        "allowed_action": "remove",
                     }
                 ],
             })
@@ -128,7 +128,7 @@ class FakeLLM:
                         "reason": "Still unsupported after revision 2.",
                         "severity": "major",
                         "revision_instruction": "No further revision allowed.",
-                        "allowed_action": "rewrite",
+                        "allowed_action": "remove",
                     }
                 ],
             })
