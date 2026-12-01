@@ -674,7 +674,86 @@ Of the 22 canonical papers in the frozen baseline, 20 contributed evidence to at
 
 This is not treated as a retrieval failure — both papers were legitimately on-topic and correctly retained by the domain filter. It is instead a useful observation about the conversion rate from retrieved-and-filtered papers to structured comparison evidence: not every retained paper's abstract yields a finding that fits the locked comparison schema.
 
-**Key takeaway:** Passing the domain filter and contributing to the final comparison output are two different bars. Tracking the gap between them is a reasonable input for Phase 5 reporting on corpus utilization.
+**Key takeaway:** Passing the domain filter and contributing to the final comparison output are two different bars. The distinction is relevant when interpreting corpus coverage and should be preserved in future reporting. The current Evidentia dashboard displays the saved evidence base, but it does not independently calculate or validate a new paper-to-evidence conversion rate.
+
+---
+
+---
+
+# PHASE 5 — Evidentia Dashboard and Saved-Run Inspection
+
+## 28. Evidentia provides a read-only interface for inspecting saved pipeline runs
+
+A Streamlit dashboard named **Evidentia** was implemented to make saved pipeline results easier to inspect without requiring users to read the raw JSON output.
+
+The dashboard is organized into five views:
+
+- Report
+- Claims & Evidence
+- Critic & Flags
+- Revision Log
+- Evidence Base
+
+The dashboard uses `run_loader.py` to load saved pipeline output and validate its structure before displaying it.
+
+The loader and dashboard are separate from the pipeline execution path. The dashboard does not execute Agents 1–7, call Gemini, or generate a new research report. It displays an existing saved run.
+
+**Key takeaway:** The dashboard improves inspection and presentation of pipeline output, but it is not itself an additional verification agent or an interactive pipeline execution interface.
+
+## 29. Historical sample data is distinguished from current validation output
+
+A saved sample run is included at:
+
+`sample_runs/eeg_pre_guard_2026-09-21.json`
+
+This file predates the current Evidence guard changes. It is retained to demonstrate the dashboard's ability to load and display a historical run.
+
+The sample is not presented as a fresh execution of the current pipeline and should not be used as evidence that the current guards accepted the same claims.
+
+The distinction between historical demonstration data and current pipeline validation is important: displaying a saved run does not revalidate the scientific claims it contains.
+
+**Key takeaway:** Saved-run inspection must preserve the provenance and validation context of the run being displayed.
+
+## 30. Saved-run loading and validation have deterministic test coverage
+
+The dashboard work includes a dedicated loader module and deterministic tests for saved-run handling.
+
+The loader is responsible for reading saved JSON output and validating the run structure before the dashboard uses it. This keeps file-loading and validation behavior separate from the Streamlit presentation layer.
+
+The dashboard and loader were committed to the repository in:
+
+- `e01904a` — Add Evidentia Streamlit dashboard
+
+The subsequent evidence and critic hardening changes were committed in:
+
+- `bfa7ef7` — Strengthen evidence and critic validation
+
+Both commits were pushed to the GitHub repository.
+
+The dashboard is therefore implemented and version-controlled. AWS deployment has not yet been completed.
+
+**Key takeaway:** Dashboard implementation and repository publication are complete, but they should not be described as public deployment or as a fresh pipeline execution.
+
+---
+
+# PHASE 6 — Evaluation, Documentation and Project Consolidation
+
+## 31. Evaluation distinguishes implementation evidence from scientific conclusions
+
+The project documentation consolidates the implementation results, controlled tests, experimental outputs, and live end-to-end observations.
+
+These evidence types support different conclusions:
+
+- **Deterministic tests** establish that specific code paths behave as expected under controlled inputs.
+- **Experimental outputs** show the effect of changes such as stricter disagreement extraction, but do not replace the frozen baseline.
+- **Live end-to-end runs** demonstrate how the integrated agents behave when using real LLM calls and the frozen comparison data.
+- **Historical saved runs** provide examples for inspection but do not automatically represent current-code validation.
+
+The results demonstrate verification and revision behavior. They do not establish that Transformers are scientifically superior to CNN/RNN approaches for EEG-based emotion recognition.
+
+External or human-verified evaluation remains necessary before making broader claims about the scientific correctness or general reliability of the research conclusions.
+
+**Key takeaway:** Engineering validation, live pipeline behavior, and scientific validity are related but distinct evaluation questions.
 
 ---
 
@@ -691,10 +770,14 @@ The current validation has several limitations:
 5. The current tests establish pipeline behavior and verification mechanics, but not yet the overall scientific superiority of Transformer-based approaches over CNN/RNN approaches.
 6. The current disagreement validation establishes the **structural enforcement mechanism**, and this has now been confirmed both by regression testing against the historical failure case (item 15) and by a live end-to-end run (item 16). The frozen baseline still does not provide sufficient evidence to establish a genuine cross-publication disagreement, and the corrected disagreement analysis currently produces no validated disagreement findings — the guard's job is to prevent such a claim from shipping unflagged, which it now does.
 7. The comparative guard addresses a specific failure mode: it prevents a claim from being supported solely by combining separate rows that do not explicitly state the claimed relationship. It does not prove that every possible multi-row inference is scientifically valid.
-8. API failure handling, retry/backoff, and malformed-response handling for Agents 5–7 (Synthesis, Evidence, Critic) is now implemented and covered by deterministic tests (see items 17–21). Agent 2 (Retrieval) API-failure and rate-limit robustness remains a separate, not-yet-independently-validated item on Ayush's side of Phase 4.
+8. API failure handling, retry/backoff, and malformed-response handling for Agents 5–7 (Synthesis, Evidence and Critic), together with the shared LLM/pipeline infrastructure, are implemented and covered by deterministic tests. This work does not establish that all Agents 1–4 retrieval robustness paths have received equivalent independent validation. The Phase 4 completion claim in the README is scoped to Agents 5–7 and the shared infrastructure described in items 17–22.
 9. System-level evaluation against external research or human-verified baselines has not yet been completed.
 10. The frozen baseline is a **historical validation fixture**. Later retrieval and analysis improvements should be evaluated as separate experiments rather than silently replacing the baseline used for Phase 2/3 validation.
 11. The partial-resolution fix (item 20) is verified by test for a 2-claim staggered-outcome scenario and confirmed correct for a 3+-claim scenario by manual code inspection only, not by an automated test.
 12. The implicit-comparative regex pattern (item 21) uses a lazy 100-character window between a model keyword and a percentage value, which could in principle match across two unrelated sentences in an unusually dense claim. Not observed in practice, but not structurally impossible.
+13. Evidentia is a read-only dashboard for saved pipeline runs. It does not execute the agents, make Gemini calls, or independently verify the scientific correctness of the displayed report.
+14. The included sample run predates the current Evidence guard changes. It is a historical dashboard demonstration, not a fresh validation result from the current implementation.
+15. The dashboard has been committed and pushed to GitHub, but AWS deployment has not yet been completed.
+16. The latest recorded deterministic test-suite result is 35 passed and 4 skipped, with 1 warning. The skipped tests are live Gemini tests and therefore are not evidence of a successful live execution in that particular test-suite run.
 
 These limitations define the next stage of evaluation rather than invalidating the current pipeline tests.
