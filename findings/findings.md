@@ -777,7 +777,7 @@ The current validation has several limitations:
 12. The implicit-comparative regex pattern (item 21) uses a lazy 100-character window between a model keyword and a percentage value, which could in principle match across two unrelated sentences in an unusually dense claim. Not observed in practice, but not structurally impossible.
 13. Evidentia is a read-only dashboard for saved pipeline runs. It does not execute the agents, make Gemini calls, or independently verify the scientific correctness of the displayed report.
 14. The included sample run predates the current Evidence guard changes. It is a historical dashboard demonstration, not a fresh validation result from the current implementation.
-15. The dashboard has been committed and pushed to GitHub, but AWS deployment has not yet been completed.
+15. The dashboard has been committed and pushed to GitHub.
 16. The latest recorded deterministic test-suite result is 35 passed and 4 skipped, with 1 warning. The skipped tests are live Gemini tests and therefore are not evidence of a successful live execution in that particular test-suite run.
 
 These limitations define the next stage of evaluation rather than invalidating the current pipeline tests.
